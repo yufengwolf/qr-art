@@ -92,6 +92,21 @@ qr-art/
 
 图片未找到时，卡片会显示「待添加」占位（带文件名），把对应文件丢进 `showcase/` 即自动显示；数组为空时显示引导文案。
 
+## 左侧作品导航（跨站互导）
+
+页面左侧有一条可收起的作品导航栏：最上面是「御风主页」入口，下面列出其他作品站，方便用户在主站与各独立站点之间跳转。作品清单集中在 `js/qr-art.js` 顶部的 `SITES` 数组（与 yufeng 仓库的 `PROJECTS` 手动保持同步）：
+
+```js
+{ id: 'yufeng', zh: '御风主页', en: 'Yufeng Home', url: 'https://yufeng-8x3.pages.dev/', type: 'internal', icon: '<path d="..."></path>' },
+```
+
+- `current: true`：标记当前所在站点（高亮显示且不可点击），本站在列表中的表现即为「艺术二维码生成器」
+- `type`：`internal` 表示 yufeng 仓库内的简单页面，`external` 表示独立部署的外链（带↗角标）
+- 桌面端底部按钮可将侧栏收成纯图标，状态记忆在 `localStorage` 的 `yf-rail-collapsed`
+- 移动端（≤860px）自动变为抽屉导航，顶栏出现菜单按钮，点击遮罩或 Esc 关闭
+
+所有跨站跳转都会自动附带 `?lang=zh|en&theme=dark|light`；目标站启动时优先读取这两个 URL 参数（其次才是 `localStorage`），因此语言与主题可以跨站点「接力」。
+
 ## License
 
 - 页面与艺术层代码：MIT

@@ -48,6 +48,29 @@ const SHOWCASE_ITEMS = [
   { src: 'showcase/demo-4.png', captionZh: '品牌 Logo 叠加', captionEn: 'Logo overlay', tags: ['color', 'static'] },
 ];
 
+/**
+ * 跨站作品配置 —— 左侧导航中的作品清单。
+ * 与 yufeng 仓库 index.html 里的 PROJECTS 保持同一份清单（手动同步）。
+ *   id:      唯一标识
+ *   zh/en:   中英文名称
+ *   url:     站点地址（yufeng 主页固定为 https://yufeng-8x3.pages.dev/）
+ *   type:    'internal'（yufeng 仓库内的简单页面）| 'external'（独立部署站点）
+ *   current: true 表示当前所在站点（高亮且不可点击）
+ *   icon:    24×24 线性图标的内部路径
+ */
+const SITES = [
+  { id: 'yufeng', zh: '御风主页', en: 'Yufeng Home', url: 'https://yufeng-8x3.pages.dev/', type: 'internal',
+    icon: '<path d="M4 10.5 12 4l8 6.5"></path><path d="M6 9.5V20h12V9.5"></path>' },
+  { id: 'img-cropper', zh: '多平台配图裁剪', en: 'Image Cropper', url: 'https://img-cropper-1bm.pages.dev/', type: 'external',
+    icon: '<rect x="3.5" y="5" width="17" height="14" rx="2"></rect><path d="M8 9h8M8 13h5"></path>' },
+  { id: 'qr-art', zh: '艺术二维码生成器', en: 'Art QR Generator', url: 'https://qr-art.pages.dev/', type: 'external', current: true,
+    icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
+  { id: 'raptorqr', zh: '二维码文件传输', en: 'QR File Transfer', url: 'https://raptorqr-9ve.pages.dev/', type: 'external',
+    icon: '<rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 14v2M14 20h2M19 19h2v2h-2z"></path>' },
+  { id: 'astro-blog', zh: '星野笔记', en: 'Starry Notes', url: 'https://astro-blog-eqt.pages.dev/', type: 'external',
+    icon: '<circle cx="12" cy="12" r="7"></circle><path d="M12 2v4M12 18v4M4 12h4M16 12h4M5.5 5.5l2.8 2.8M15.7 15.7l2.8 2.8M18.5 5.5l-2.8 2.8M8.3 15.7l-2.8 2.8"></path>' },
+];
+
 /** 格式信息区（format information）模块判定。 */
 function isFormatInfo(r, c, n) {
   if (r === 8 && c <= 8 && c !== 6) return true; // 顶左：第8行 0-8 列（跳过定时 col6）
@@ -362,6 +385,10 @@ const I18N = {
     'gallery.tag.color': '彩色',
     'gallery.empty': '展示区待填充',
     'gallery.emptyHint': '在 js/qr-art.js 的 SHOWCASE_ITEMS 中登记你的二维码图片路径即可。',
+    'rail.aria': '作品导航',
+    'rail.collapse': '收起侧栏',
+    'rail.expand': '展开侧栏',
+    'rail.open': '打开作品导航',
   },
   en: {
     'title': 'Art QR Generator · QR Art Studio',
@@ -420,6 +447,10 @@ const I18N = {
     'gallery.tag.color': 'Color',
     'gallery.empty': 'Gallery empty',
     'gallery.emptyHint': 'Register your QR image paths in SHOWCASE_ITEMS (js/qr-art.js) to show them here.',
+    'rail.aria': 'Projects navigation',
+    'rail.collapse': 'Collapse sidebar',
+    'rail.expand': 'Expand sidebar',
+    'rail.open': 'Open projects navigation',
   },
 };
 
@@ -451,6 +482,71 @@ function applyLang() {
     lt.textContent = t('lang.toggle');
     lt.setAttribute('aria-label', t('lang.toggle'));
   }
+  const ro = document.getElementById('railOpen');
+  if (ro) ro.setAttribute('aria-label', t('rail.open'));
+  syncCollapseLabel();
+}
+
+/* ---------------- 跨站导航（左侧栏） ---------------- */
+
+/** 给跳转链接追加 lang/theme 参数，让目标站继承当前语言与主题。 */
+function relayUrl(base) {
+  const theme = document.documentElement.getAttribute('data-theme') || 'dark';
+  const [url, ...hashParts] = String(base).split('#');
+  const hash = hashParts.length ? '#' + hashParts.join('#') : '';
+  const sep = url.indexOf('?') === -1 ? '?' : '&';
+  return url + sep + 'lang=' + currentLang + '&theme=' + theme + hash;
+}
+
+const RAIL_KEY = 'yf-rail-collapsed';
+
+function syncCollapseLabel() {
+  const btn = document.getElementById('railCollapse');
+  if (!btn) return;
+  const collapsed = document.body.classList.contains('rail-collapsed');
+  const label = t(collapsed ? 'rail.expand' : 'rail.collapse');
+  btn.setAttribute('aria-label', label);
+  btn.setAttribute('aria-expanded', String(!collapsed));
+  const span = btn.querySelector('.rail-label');
+  if (span) span.textContent = label;
+}
+
+function renderRail() {
+  const nav = document.getElementById('railNav');
+  if (!nav) return;
+  const extIcon = '<span class="rail-ext" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg></span>';
+  nav.innerHTML = SITES.map((s) => {
+    const label = currentLang === 'zh' ? s.zh : s.en;
+    const icon = '<span class="rail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + s.icon + '</svg></span>';
+    if (s.current) {
+      return '<span class="rail-item is-current" aria-current="page" title="' + label + '">' + icon +
+        '<span class="rail-label">' + label + '</span><span class="rail-dot" aria-hidden="true"></span></span>';
+    }
+    return '<a class="rail-item" href="' + relayUrl(s.url) + '" data-base="' + s.url + '" title="' + label + '">' + icon +
+      '<span class="rail-label">' + label + '</span>' + (s.type === 'external' ? extIcon : '') + '</a>';
+  }).join('');
+
+  const rail = document.getElementById('rail');
+  if (rail) rail.setAttribute('aria-label', t('rail.aria'));
+  syncCollapseLabel();
+}
+
+function setRailCollapsed(collapsed) {
+  document.body.classList.toggle('rail-collapsed', collapsed);
+  try { localStorage.setItem(RAIL_KEY, collapsed ? '1' : '0'); } catch (e) {}
+  syncCollapseLabel();
+}
+
+function openRailDrawer() {
+  document.body.classList.add('rail-open');
+  const scrim = $('railScrim');
+  if (scrim) scrim.hidden = false;
+}
+
+function closeRailDrawer() {
+  document.body.classList.remove('rail-open');
+  const scrim = $('railScrim');
+  if (scrim) scrim.hidden = true;
 }
 
 /* ---------------- UI 绑定 ---------------- */
@@ -715,15 +811,51 @@ function init() {
   if (initialized) return; // 幂等保护：避免重复触发导致事件重复绑定
   initialized = true;
 
-  // 主题（与御风站一致：localStorage 记忆，默认深色）
+  // 主题/语言：URL 参数优先（跨站接力），其次 localStorage
   const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  const urlTheme = params.get('theme');
+  const urlLang = params.get('lang');
   let savedTheme = null, savedLang = null;
   try { savedTheme = localStorage.getItem('yf-theme'); } catch (e) {}
-  if (savedTheme) root.setAttribute('data-theme', savedTheme);
   try { savedLang = localStorage.getItem('yf-lang'); } catch (e) {}
-  if (savedLang) currentLang = savedLang;
+
+  const theme = (urlTheme === 'light' || urlTheme === 'dark') ? urlTheme : savedTheme;
+  if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
+  if (urlTheme === 'light' || urlTheme === 'dark') {
+    try { localStorage.setItem('yf-theme', urlTheme); } catch (e) {}
+  }
+
+  if (urlLang === 'zh' || urlLang === 'en') {
+    currentLang = urlLang;
+    try { localStorage.setItem('yf-lang', urlLang); } catch (e) {}
+  } else if (savedLang === 'zh' || savedLang === 'en') {
+    currentLang = savedLang;
+  }
+
+  // 左侧栏折叠状态（桌面端记忆）
+  let railCollapsed = false;
+  try { railCollapsed = localStorage.getItem(RAIL_KEY) === '1'; } catch (e) {}
+  document.body.classList.toggle('rail-collapsed', railCollapsed);
 
   applyLang();
+  renderRail();
+
+  // 左侧栏：折叠 / 移动端抽屉
+  $('railCollapse').addEventListener('click', () => {
+    setRailCollapsed(!document.body.classList.contains('rail-collapsed'));
+  });
+  $('railOpen').addEventListener('click', openRailDrawer);
+  $('railScrim').addEventListener('click', closeRailDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeRailDrawer(); });
+  $('railNav').addEventListener('click', (e) => {
+    if (e.target.closest('a.rail-item')) closeRailDrawer();
+  });
+  // 所有跨站链接点击时按当前语言/主题重新拼接，避免参数过期
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-base]');
+    if (a) a.href = relayUrl(a.dataset.base);
+  });
 
   $('theme-toggle').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -735,6 +867,7 @@ function init() {
     currentLang = currentLang === 'zh' ? 'en' : 'zh';
     try { localStorage.setItem('yf-lang', currentLang); } catch (e) {}
     applyLang();
+    renderRail();
     renderShowcase();
     generate(); // 刷新动态文案（状态/版本信息/字节数）
   });
