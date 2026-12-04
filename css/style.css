@@ -106,79 +106,13 @@ button { cursor: pointer; }
 
 .topbar-brand { display: flex; align-items: center; gap: 10px; }
 
-/* ---------- 左侧作品导航栏 ---------- */
+/* ---------- 共享侧栏布局占位（样式由 yufeng 的 rail.css 远程提供） ---------- */
 :root { --rail-w: 236px; }
 body {
   padding-left: var(--rail-w);
   transition: padding-left 0.28s ease;
 }
 body.rail-collapsed { --rail-w: 74px; }
-
-.rail {
-  position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
-  width: var(--rail-w);
-  display: flex; flex-direction: column; gap: 18px;
-  padding: 20px 14px 18px;
-  border-right: 1px solid var(--border);
-  background: color-mix(in srgb, var(--bg) 84%, transparent);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  transition: width 0.28s ease, transform 0.28s ease;
-  overflow: hidden;
-}
-.rail-brand {
-  display: flex; align-items: center; gap: 11px; padding: 2px 4px 0;
-  font-family: var(--font-display); font-weight: 800; letter-spacing: 0.1em;
-  font-size: 0.78rem; white-space: nowrap;
-}
-.rail-brand .mark { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 10px 10px 10px 3px; }
-.rail-nav { display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overflow-x: hidden; }
-.rail-item {
-  display: flex; align-items: center; gap: 12px; padding: 10px;
-  border-radius: 12px; border: 1px solid transparent;
-  color: var(--text-soft); font-size: 0.82rem; white-space: nowrap;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-}
-.rail-item:hover { color: var(--text); background: var(--surface-hover); }
-.rail-item.is-current { color: var(--text); background: var(--grad-soft); border-color: var(--border-strong); }
-.rail-icon { flex: 0 0 20px; width: 20px; height: 20px; display: grid; place-items: center; }
-.rail-icon svg { width: 18px; height: 18px; }
-.rail-label { overflow: hidden; text-overflow: ellipsis; transition: opacity 0.18s ease; }
-.rail-ext { margin-left: auto; display: inline-flex; color: var(--muted); opacity: 0.85; }
-.rail-ext svg { width: 13px; height: 13px; }
-.rail-dot {
-  margin-left: auto; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-.rail-collapse {
-  margin-top: auto; display: flex; align-items: center; gap: 10px;
-  padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--text-soft);
-  font-size: 0.78rem; white-space: nowrap;
-}
-.rail-collapse:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-hover); }
-.rail-collapse svg { flex: 0 0 16px; width: 16px; height: 16px; transition: transform 0.28s ease; }
-
-/* 收起态：仅保留图标 */
-body.rail-collapsed .rail-item { justify-content: center; padding-left: 0; padding-right: 0; }
-body.rail-collapsed .rail-brand { justify-content: center; }
-body.rail-collapsed .rail-label,
-body.rail-collapsed .rail-ext {
-  opacity: 0; width: 0; margin-left: 0; pointer-events: none;
-}
-body.rail-collapsed .rail-collapse { justify-content: center; }
-body.rail-collapsed .rail-collapse svg { transform: rotate(180deg); }
-
-.rail-open {
-  display: none; width: 38px; height: 38px; place-items: center; flex: 0 0 auto;
-  border-radius: 10px; border: 1px solid var(--border);
-  background: var(--surface); color: var(--text-soft);
-}
-.rail-open:hover { color: var(--text); border-color: var(--border-strong); }
-.rail-open svg { width: 18px; height: 18px; }
-.rail-scrim {
-  position: fixed; inset: 0; z-index: 35;
-  background: rgba(4, 6, 12, 0.55); backdrop-filter: blur(2px);
-}
 
 main { padding: 48px 0 60px; }
 .tool-card {
@@ -354,17 +288,9 @@ footer {
   .tool-body { grid-template-columns: 1fr; }
   .preview { order: -1; }
 
-  /* 移动端：左侧栏改为抽屉，抽屉内始终显示文字 */
+  /* 移动端侧栏抽屉样式由 rail.css 提供；这里仅保留布局占位 */
   body, body.rail-collapsed { padding-left: 0; }
-  .rail { width: 260px; transform: translateX(-100%); box-shadow: var(--shadow); }
-  body.rail-open .rail { transform: translateX(0); }
   body.rail-open { overflow: hidden; }
-  body.rail-collapsed .rail-item { justify-content: flex-start; padding: 10px; }
-  body.rail-collapsed .rail-brand { justify-content: flex-start; }
-  body.rail-collapsed .rail-label,
-  body.rail-collapsed .rail-ext { opacity: 1; width: auto; pointer-events: auto; }
-  .rail-collapse { display: none; }
-  .rail-open { display: grid; }
 }
 @media (max-width: 640px) {
   .shell { width: calc(100% - 28px); }

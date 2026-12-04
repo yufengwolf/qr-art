@@ -7,30 +7,16 @@
   <meta name="description" content="艺术二维码生成器 - 纯前端生成带背景图的艺术二维码，支持中英文，图片不离开浏览器。">
   <link rel="icon" href="data:,">
   <title>艺术二维码生成器 · QR Art Studio</title>
+  <!-- 共享侧栏：单一来源在 yufeng 仓库 -->
+  <link rel="stylesheet" href="https://yufeng-8x3.pages.dev/rail.css">
+  <script src="https://yufeng-8x3.pages.dev/rail.js" data-current="qr-art" defer></script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <div class="aurora" aria-hidden="true"></div>
 
-  <!-- 左侧作品导航：内容由 js/qr-art.js 的 SITES 配置生成 -->
-  <aside class="rail" id="rail" aria-label="作品导航">
-    <a class="rail-brand" href="https://yufeng-8x3.pages.dev/" data-base="https://yufeng-8x3.pages.dev/" aria-label="御风 YUFENG">
-      <span class="mark">Y</span>
-      <span class="rail-label">御风 YUFENG</span>
-    </a>
-    <nav class="rail-nav" id="railNav"></nav>
-    <button class="rail-collapse" id="railCollapse" type="button" aria-label="收起侧栏" aria-expanded="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 6l-6 6 6 6"></path><path d="M19 6l-6 6 6 6"></path></svg>
-      <span class="rail-label" data-i18n="rail.collapse">收起侧栏</span>
-    </button>
-  </aside>
-  <div class="rail-scrim" id="railScrim" hidden></div>
-
   <header class="shell topbar">
     <div class="topbar-brand">
-      <button class="rail-open" id="railOpen" type="button" aria-label="打开作品导航">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-      </button>
       <a class="wordmark" href="https://yufeng-8x3.pages.dev/" data-base="https://yufeng-8x3.pages.dev/" aria-label="御风 YUFENG">
         <span class="mark">Q</span>
         <span data-i18n="brand">御风 YUFENG</span>
